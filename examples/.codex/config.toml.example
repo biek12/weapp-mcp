@@ -1,0 +1,9 @@
+model = "gpt-5.4"
+
+[mcp_servers.weapp]
+command = "node"
+args = ["D:/tools/weapp-mcp-visual-regression/src/index.js", "--config", "D:/workspace/your-uniapp-project/weapp-mcp.config.json"]
+startup_timeout_sec = 20
+tool_timeout_sec = 120
+enabled = true
+required = false

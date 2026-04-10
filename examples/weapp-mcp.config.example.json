@@ -1,0 +1,36 @@
+{
+  "projectName": "${WEAPP_PROJECT_NAME:-your-uniapp-project}",
+  "projectRoot": "${WEAPP_PROJECT_ROOT:-D:/workspace/your-uniapp-project}",
+  "distPath": "${WEAPP_DIST_PATH:-D:/workspace/your-uniapp-project/dist/dev/mp-weixin}",
+  "build": {
+    "command": "${WEAPP_BUILD_COMMAND:-npm run dev:mp-weixin}",
+    "cwd": "${WEAPP_BUILD_CWD:-D:/workspace/your-uniapp-project}",
+    "env": {}
+  },
+  "devtools": {
+    "cliPath": "${WECHAT_DEVTOOLS_CLI:-C:/Program Files (x86)/Tencent/微信web开发者工具/cli.bat}",
+    "autoPort": 9420,
+    "detached": false,
+    "logFile": null
+  },
+  "runtime": {
+    "stateDir": "${WEAPP_RUNTIME_STATE_DIR:-D:/workspace/your-uniapp-project/artifacts/.runtime}",
+    "defaultWaitMs": 1200
+  },
+  "visual": {
+    "platform": "mp-weixin",
+    "device": "${WEAPP_VISUAL_DEVICE:-iPhone-13}",
+    "theme": "${WEAPP_VISUAL_THEME:-light}",
+    "locale": "${WEAPP_VISUAL_LOCALE:-zh-CN}",
+    "threshold": 0.1,
+    "maxMismatchRatio": 0.001,
+    "baselineDir": "${WEAPP_BASELINE_DIR:-D:/workspace/your-uniapp-project/baselines}",
+    "currentDir": "${WEAPP_CURRENT_DIR:-D:/workspace/your-uniapp-project/artifacts/current}",
+    "diffDir": "${WEAPP_DIFF_DIR:-D:/workspace/your-uniapp-project/artifacts/diff}",
+    "reportDir": "${WEAPP_REPORT_DIR:-D:/workspace/your-uniapp-project/artifacts/reports}"
+  },
+  "suite": {
+    "defaultPath": "${WEAPP_SUITE_PATH:-D:/workspace/your-uniapp-project/examples/suites/default.visual-suite.json}",
+    "retryCount": 1
+  }
+}

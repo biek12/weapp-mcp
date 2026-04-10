@@ -1,0 +1,35 @@
+{
+  "name": "weapp-mcp-visual-regression",
+  "version": "2.0.0",
+  "description": "MCP server for WeChat Mini Program automation and visual regression, built for Codex / VS Code workflows.",
+  "type": "module",
+  "bin": {
+    "weapp-mcp": "src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "check": "node scripts/check-syntax.mjs",
+    "test": "node --test tests/**/*.test.js",
+    "test:codex-mcp": "node --test tests/codex-mcp-smoke.test.js"
+  },
+  "keywords": [
+    "mcp",
+    "wechat",
+    "miniprogram",
+    "codex",
+    "visual-regression",
+    "uni-app"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "miniprogram-automator": "^0.12.1",
+    "pixelmatch": "^7.1.0",
+    "pngjs": "^7.0.0",
+    "zod": "^3.25.67"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

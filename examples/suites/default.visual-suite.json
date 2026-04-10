@@ -1,0 +1,26 @@
+{
+  "suites": [
+    {
+      "name": "home-page",
+      "route": "/pages/index/index",
+      "navigation": "reLaunch",
+      "waitMs": 1200,
+      "scene": "home.default",
+      "assertions": [
+        { "type": "exists", "selector": ".page" }
+      ],
+      "masks": []
+    },
+    {
+      "name": "mine-page",
+      "route": "/pages/mine/index",
+      "navigation": "switchTab",
+      "waitMs": 1200,
+      "scene": "mine.default",
+      "assertions": [
+        { "type": "exists", "selector": ".page" }
+      ],
+      "masks": []
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+node_modules/
+
+artifacts/.runtime/
+artifacts/current/
+artifacts/diff/
+artifacts/reports/
+artifacts/*.mjs
+
+weapp-mcp.config.json
+
+.DS_Store
+Thumbs.db
+*.log

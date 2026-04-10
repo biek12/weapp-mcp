@@ -1,0 +1,6 @@
+After changing any uni-app page, component, layout, tab bar, theme token, or visual asset:
+1. call build_miniapp
+2. call launch_devtools if needed
+3. call connect_session if needed
+4. call run_visual_suite
+5. if the suite fails, inspect the returned HTML / JSON report and continue fixing until it passes

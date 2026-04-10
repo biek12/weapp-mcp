@@ -1,0 +1,39 @@
+name: weapp-visual-regression
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  visual-regression:
+    runs-on: [self-hosted, Windows, X64]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build mini program
+        run: npm run dev:mp-weixin
+        working-directory: D:/workspace/your-uniapp-project
+
+      - name: Run MCP visual suite (example)
+        shell: pwsh
+        run: |
+          node ./src/index.js --config ./weapp-mcp.config.json
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weapp-visual-artifacts
+          path: |
+            artifacts/current
+            artifacts/diff
+            artifacts/reports
