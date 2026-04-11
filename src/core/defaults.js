@@ -1,4 +1,22 @@
 import path from "node:path";
+import fs from "node:fs";
+
+function resolveDefaultCliPath(platform = process.platform) {
+  if (platform === "win32") {
+    return "C:/Program Files (x86)/Tencent/微信web开发者工具/cli.bat";
+  }
+  if (platform === "darwin") {
+    const candidates = [
+      "/Applications/wechatwebdevtools.app/Contents/MacOS/cli",
+      "/Applications/微信开发者工具.app/Contents/MacOS/cli",
+    ];
+    for (const candidate of candidates) {
+      if (fs.existsSync(candidate)) return candidate;
+    }
+    return candidates[0];
+  }
+  return "cli";
+}
 
 export function defaultConfig(cwd) {
   const artifactsRoot = path.join(cwd, "artifacts");
@@ -12,7 +30,7 @@ export function defaultConfig(cwd) {
       env: {},
     },
     devtools: {
-      cliPath: "C:/Program Files (x86)/Tencent/微信web开发者工具/cli.bat",
+      cliPath: resolveDefaultCliPath(),
       autoPort: 9420,
       detached: false,
       logFile: null,
@@ -39,3 +57,5 @@ export function defaultConfig(cwd) {
     },
   };
 }
+
+export { resolveDefaultCliPath };
