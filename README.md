@@ -4,6 +4,7 @@
 
 - 编译 `uni-app -> mp-weixin`
 - 启动微信开发者工具并暴露自动化端口
+- 支持 **macOS + Windows** 的开发者工具调试与自动重连
 - 连接 `miniprogram-automator`
 - 页面导航、元素查询、点击、输入、滚动
 - 页面快照（数据 + WXML + 截图）
@@ -74,7 +75,7 @@
 ### 必需
 
 1. Node.js 20+
-2. 本地已安装 **微信开发者工具**
+2. 本地已安装 **微信开发者工具**（macOS 或 Windows）
 3. 在微信开发者工具中开启：
    - 服务端口
    - 自动化测试
@@ -111,6 +112,12 @@ cp examples/weapp-mcp.config.example.json weapp-mcp.config.json
 - `build.command`
 - `visual.*`
 
+`devtools.cliPath` 建议：
+
+- macOS（英文安装名）：`/Applications/wechatwebdevtools.app/Contents/MacOS/cli`
+- macOS（中文安装名）：`/Applications/微信开发者工具.app/Contents/MacOS/cli`
+- Windows：`C:/Program Files (x86)/Tencent/微信web开发者工具/cli.bat`
+
 ---
 
 ## 5. 启动 MCP Server
@@ -131,11 +138,84 @@ command = "node"
 args = ["D:/tools/weapp-mcp-visual-regression/src/index.js", "--config", "D:/workspace/your-app/weapp-mcp.config.json"]
 ```
 
-Codex CLI 和 IDE 扩展共享 `config.toml`。OpenAI 官方文档说明用户级配置位于 `~/.codex/config.toml`，项目级配置位于 `.codex/config.toml`，并且 CLI 与 IDE 扩展共用这些配置层。citeturn627407view1turn122023search11
+Codex CLI 和 IDE 扩展共享 `config.toml`（可用用户级或项目级配置）。
 
 ---
 
-## 7. 推荐工作流
+## 7. Mac + Windows 调试使用（重点）
+
+下面是推荐的最小可用流程，适用于 macOS 和 Windows。
+
+### 7.1 先确认 CLI 路径
+
+- macOS:
+
+```bash
+ls /Applications/wechatwebdevtools.app/Contents/MacOS/cli
+# 或
+ls /Applications/微信开发者工具.app/Contents/MacOS/cli
+```
+
+- Windows（PowerShell）:
+
+```powershell
+Test-Path "C:\Program Files (x86)\Tencent\微信web开发者工具\cli.bat"
+```
+
+### 7.2 配置 `weapp-mcp.config.json`
+
+- macOS:
+
+```json
+{
+  "devtools": {
+    "cliPath": "/Applications/wechatwebdevtools.app/Contents/MacOS/cli",
+    "autoPort": 9420
+  }
+}
+```
+
+- Windows:
+
+```json
+{
+  "devtools": {
+    "cliPath": "C:/Program Files (x86)/Tencent/微信web开发者工具/cli.bat",
+    "autoPort": 9420
+  }
+}
+```
+
+### 7.3 客户端调用顺序（建议）
+
+1. `load_config`
+2. `build_miniapp`
+3. `launch_devtools`
+4. `connect_session`
+5. `get_active_page` / `query_element` / `tap_element` 等调试操作
+
+### 7.4 当前实现的跨平台行为
+
+- macOS:
+  - 如果开发者工具未运行，会先尝试唤醒 App 再调用 CLI。
+  - 若 `autoPort` 上检测到的是“其他项目”，会先关闭开发者工具并重启到目标项目。
+- Windows:
+  - 当 `cliPath` 为 `.bat/.cmd` 时，会自动通过 `cmd.exe /d /c` 启动，避免直接 spawn 脚本失败。
+  - 同样支持“端口已占用且项目不匹配”时的重启策略。
+
+### 7.5 常见问题排查
+
+1. `connect_session` 连不上：
+   - 先确认开发者工具里已开启“服务端口/自动化测试”。
+   - 再确认 `autoPort` 与实际端口一致，且未被其他进程占用。
+2. 启动后连到了错误项目：
+   - 重新执行 `launch_devtools`，当前版本会检测并在必要时自动重启到目标 `projectPath`。
+3. Windows 能打开工具但命令无反应：
+   - 优先使用默认 `cli.bat` 路径，避免把 GUI 可执行文件当 CLI 使用。
+
+---
+
+## 8. 推荐工作流
 
 ### 场景 A：Codex 自动修 UI
 
@@ -154,7 +234,7 @@ Codex CLI 和 IDE 扩展共享 `config.toml`。OpenAI 官方文档说明用户�
 
 ---
 
-## 8. suite 配置格式
+## 9. suite 配置格式
 
 见：`examples/suites/default.visual-suite.json`
 
@@ -175,7 +255,7 @@ Codex CLI 和 IDE 扩展共享 `config.toml`。OpenAI 官方文档说明用户�
 
 ---
 
-## 9. GitHub Actions 说明
+## 10. GitHub Actions 说明
 
 微信开发者工具通常只能跑在 Windows / macOS 本机环境。仓库里提供的是 **Windows self-hosted runner** 示例：
 
@@ -185,7 +265,7 @@ Codex CLI 和 IDE 扩展共享 `config.toml`。OpenAI 官方文档说明用户�
 
 ---
 
-## 10. 已知边界
+## 11. 已知边界
 
 1. `miniprogram-automator` 的真实能力以本地安装版本和微信开发者工具版本为准。
 2. 本工程的“控制台/网络诊断”采用 **best effort** 策略：
@@ -197,19 +277,19 @@ Codex CLI 和 IDE 扩展共享 `config.toml`。OpenAI 官方文档说明用户�
 
 ---
 
-## 11. 为什么用这套依赖
+## 12. 为什么用这套依赖
 
-MCP TypeScript SDK 官方仓库当前 `main` 分支是 v2 预发布线，仓库说明仍建议在生产中使用 v1.x，直到 v2 稳定发布；同一仓库也给出了 MCP server / client / stdio / Streamable HTTP 的官方 SDK 方向。citeturn203432view4turn203432view7
+MCP TypeScript SDK 官方仓库当前 `main` 分支是 v2 预发布线，仓库说明仍建议在生产中使用 v1.x，直到 v2 稳定发布；同一仓库也给出了 MCP server / client / stdio / Streamable HTTP 的官方 SDK 方向。
 
-Codex 官方文档说明 Codex IDE 扩展和 CLI 共用 `config.toml` 配置层，并支持通过 MCP servers 扩展工具能力。citeturn627407view1turn203432view6
+Codex 官方文档说明 Codex IDE 扩展和 CLI 共用 `config.toml` 配置层，并支持通过 MCP servers 扩展工具能力。
 
-`miniprogram-automator` 是 npm 上可用的微信小程序自动化 SDK；社区资料显示其典型使用方式包括通过 `launch()` 启动项目、获取当前页面、读取 `page.data()`、定位元素并进行点击等。citeturn183302search2turn739938search1
+`miniprogram-automator` 是 npm 上可用的微信小程序自动化 SDK；社区资料显示其典型使用方式包括通过 `launch()` 启动项目、获取当前页面、读取 `page.data()`、定位元素并进行点击等。
 
-视觉回归层使用 `pixelmatch` 做像素级 diff；它是 npm 上常用的图像对比库，适合输出 mismatch 像素数和 diff 图。citeturn122023search7
+视觉回归层使用 `pixelmatch` 做像素级 diff；它是 npm 上常用的图像对比库，适合输出 mismatch 像素数和 diff 图。
 
 ---
 
-## 12. 快速命令示例
+## 13. 快速命令示例
 
 ### 构建
 
@@ -227,7 +307,7 @@ npm start -- --config ./weapp-mcp.config.json
 
 ---
 
-## 13. 目录说明
+## 14. 目录说明
 
 ```text
 src/
@@ -251,7 +331,7 @@ tests/
 
 ---
 
-## 14. 建议你本机落地顺序
+## 15. 建议你本机落地顺序
 
 1. 安装依赖 `npm install`
 2. 填好 `weapp-mcp.config.json`
@@ -261,7 +341,7 @@ tests/
 
 ---
 
-## 15. 后续可继续扩展
+## 16. 后续可继续扩展
 
 - 业务埋点桥接：采集 console / request / response
 - PR comment 机器人：把截图与 diff 评论到 Pull Request
